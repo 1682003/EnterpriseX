@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 .next/
 out/
 dist/
@@ -11,3 +11,17 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.coverage
+.coverage.*
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+
+# Finance generated reports
+services/finance/data/output/*
+!services/finance/data/output/.gitkeep

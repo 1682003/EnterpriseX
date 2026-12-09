@@ -1,4 +1,0 @@
-journal_id,currency,total_debit,total_credit,difference,balanced,transaction_count
-J-001,INR,1000.00,1000.00,0.00,True,2
-J-002,INR,500.00,500.00,0.00,True,2
-J-003,INR,750.00,700.00,50.00,False,2
