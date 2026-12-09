@@ -25,3 +25,6 @@ htmlcov/
 # Finance generated reports
 services/finance/data/output/*
 !services/finance/data/output/.gitkeep
+# Python virtual environments
+**/.venv/
+
