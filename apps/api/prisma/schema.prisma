@@ -147,6 +147,8 @@ model User {
   decidedApprovals      ApprovalRequest[] @relation("ApprovalDecider")
   auditLogs             AuditLog[]
 
+  refreshTokens RefreshToken[]
+
   @@unique([organizationId, email])
   @@index([organizationId, role])
   @@index([organizationId, status])
@@ -601,4 +603,23 @@ model EmbeddingChunk {
 
   @@unique([documentId, chunkIndex])
   @@index([documentId])
+}
+
+model RefreshToken {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @db.Uuid
+  tokenHash         String    @unique
+  familyId          String    @db.Uuid
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  replacedByTokenId String?   @db.Uuid
+  ipAddress         String?
+  userAgent         String?
+  createdAt         DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([familyId])
+  @@index([revokedAt])
 }

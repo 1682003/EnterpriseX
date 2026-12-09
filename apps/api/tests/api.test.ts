@@ -1,6 +1,11 @@
-﻿import { describe, expect, it } from "vitest";
+﻿import { afterAll, describe, expect, it } from "vitest";
 import request from "supertest";
 import { app } from "../src/app";
+import { prisma } from "../src/lib/prisma";
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});
 
 describe("EnterpriseX API", () => {
   it("returns a successful liveness response", async () => {
@@ -12,38 +17,47 @@ describe("EnterpriseX API", () => {
     expect(response.body.data.status).toBe("alive");
   });
 
-  it("returns readiness information", async () => {
+  it("checks actual PostgreSQL connectivity", async () => {
     const response = await request(app)
       .get("/api/v1/health/ready");
 
     expect(response.status).toBe(200);
-    expect(response.body.data.checks.database)
-      .toBe("not-integrated-yet");
-  });
-
-  it("returns a mock AI response", async () => {
-    const response = await request(app)
-      .post("/api/v1/ai/assist")
-      .send({
-        question: "Explain purchase orders"
-      });
-
-    expect(response.status).toBe(200);
     expect(response.body.success).toBe(true);
-    expect(response.body.data.provider).toBe("mock");
-    expect(response.body.data.answer)
-      .toContain("deterministic mock response");
+    expect(response.body.data.checks.database).toBe("connected");
   });
 
-  it("rejects invalid AI requests", async () => {
+  it("rejects anonymous AI requests", async () => {
     const response = await request(app)
       .post("/api/v1/ai/assist")
-      .send({
-        question: "x"
-      });
+      .send({ question: "Explain purchase orders" });
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code)
+      .toBe("AUTHENTICATION_REQUIRED");
+  });
+
+  it("rejects malformed login requests", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/login")
+      .send({ email: "invalid", password: "" });
 
     expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+    expect(response.body.error.code)
+      .toBe("VALIDATION_ERROR");
+  });
+
+  it("rejects bootstrap without the secret", async () => {
+    const response = await request(app)
+      .post("/api/v1/auth/bootstrap-admin")
+      .send({
+        email: "admin@example.com",
+        name: "Test Administrator",
+        password: "StrongPassword123!"
+      });
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code)
+      .toBe("INVALID_BOOTSTRAP_SECRET");
   });
 
   it("returns 404 for unknown endpoints", async () => {
@@ -51,6 +65,7 @@ describe("EnterpriseX API", () => {
       .get("/api/v1/unknown");
 
     expect(response.status).toBe(404);
-    expect(response.body.error.code).toBe("ROUTE_NOT_FOUND");
+    expect(response.body.error.code)
+      .toBe("ROUTE_NOT_FOUND");
   });
 });

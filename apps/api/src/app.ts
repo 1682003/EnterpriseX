@@ -2,6 +2,7 @@
 import cors from "cors";
 import helmet from "helmet";
 import pinoHttp from "pino-http";
+import { UserRole } from "@prisma/client";
 
 import { env } from "./config/env";
 import { requestIdMiddleware } from "./middleware/request-id";
@@ -12,6 +13,11 @@ import {
 
 import { healthRouter } from "./routes/health";
 import { aiRouter } from "./routes/ai";
+import { authRouter } from "./routes/auth";
+import {
+  requireAuth,
+  requireRoles
+} from "./middleware/auth";
 
 export const app = express();
 
@@ -24,18 +30,43 @@ app.use(cors({
   credentials: true
 }));
 
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({
+  limit: "1mb"
+}));
 
 app.use(requestIdMiddleware);
 
 app.use(pinoHttp({
-  level: env.NODE_ENV === "production" ? "info" : "debug"
+  level: env.NODE_ENV === "production" ? "info" : "debug",
+  redact: [
+    "req.headers.authorization",
+    "req.headers.cookie",
+    "req.headers.x-bootstrap-secret",
+    "req.body.password",
+    "req.body.refreshToken"
+  ]
 }));
 
 const prefix = env.API_PREFIX;
 
 app.use(`${prefix}/health`, healthRouter);
-app.use(`${prefix}/ai`, aiRouter);
+
+app.use(`${prefix}/auth`, authRouter);
+
+app.use(
+  `${prefix}/ai`,
+  requireAuth,
+  requireRoles(
+    UserRole.ADMIN,
+    UserRole.FINANCE_OFFICER,
+    UserRole.PROCUREMENT_OFFICER,
+    UserRole.WAREHOUSE_OPERATOR,
+    UserRole.SALES_USER,
+    UserRole.DEPARTMENT_MANAGER
+  ),
+  aiRouter
+);
 
 app.use(notFoundHandler);
+
 app.use(errorHandler);
