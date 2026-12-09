@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: enterprisex
       POSTGRES_PASSWORD: local_dev_password_change_me
     ports:
-      - "5433:5432"
+      - "55432:5432"
     volumes:
       - enterprisex_postgres_data:/var/lib/postgresql/data
     healthcheck:
