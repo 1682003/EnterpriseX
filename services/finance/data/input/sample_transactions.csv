@@ -1,0 +1,8 @@
+﻿transaction_id,journal_id,transaction_date,account_code,description,debit,credit,currency,reference
+TX-001,J-001,2026-12-01,1000,Cash account debit,1000,0,INR,REF-001
+TX-002,J-001,2026-12-01,4000,Revenue account credit,0,1000,INR,REF-001
+TX-003,J-002,2026-12-02,2000,Expense debit,500,0,INR,REF-002
+TX-004,J-002,2026-12-02,1000,Cash account credit,0,500,INR,REF-002
+TX-005,J-003,2026-12-03,1000,Unbalanced test debit,750,0,INR,REF-003
+TX-006,J-003,2026-12-03,4000,Unbalanced test credit,0,700,INR,REF-003
+TX-007,J-004,2026-12-04,1000,Invalid negative amount,-100,0,INR,REF-004

@@ -1,0 +1,16 @@
+[
+  {
+    "chunk_id": "640083e3bfabd9595565",
+    "document_id": "FIN-POLICY-001",
+    "title": "EnterpriseX Finance Policy",
+    "source": "data\\knowledge\\finance-policy.txt",
+    "document_type": "policy",
+    "chunk_index": 0,
+    "content": "﻿EnterpriseX financial processing service.\n\nThis document describes the finance policy, reconciliation rules,\ntransaction validation and reporting procedures.\n\nEvery journal must contain valid debit and credit entries.\nEach individual transaction must have exactly one positive side.\nNegative amounts are not accepted.\nFinancial calculations use decimal arithmetic.\nJournal reconciliation is performed independently for each currency.\nUnbalanced journals are reported and must not be treated as approved.\n\nAll financial processing results must retain their source references\nand provide a traceable record of rejected transactions.",
+    "metadata": {
+      "chunk_size": 631,
+      "source_length": 631,
+      "pipeline_version": "1.0.0"
+    }
+  }
+]

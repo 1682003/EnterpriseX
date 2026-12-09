@@ -1,0 +1,14 @@
+﻿EnterpriseX financial processing service.
+
+This document describes the finance policy, reconciliation rules,
+transaction validation and reporting procedures.
+
+Every journal must contain valid debit and credit entries.
+Each individual transaction must have exactly one positive side.
+Negative amounts are not accepted.
+Financial calculations use decimal arithmetic.
+Journal reconciliation is performed independently for each currency.
+Unbalanced journals are reported and must not be treated as approved.
+
+All financial processing results must retain their source references
+and provide a traceable record of rejected transactions.

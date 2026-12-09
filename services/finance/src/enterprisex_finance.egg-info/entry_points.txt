@@ -1,0 +1,2 @@
+[console_scripts]
+enterprisex-finance = enterprisex_finance.cli:main

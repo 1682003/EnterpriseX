@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: enterprisex-finance
+Version: 1.0.0
+Summary: EnterpriseX financial processing and AI knowledge pipeline
+Requires-Python: >=3.12
+Requires-Dist: pydantic<3,>=2.10
+Requires-Dist: pandas<4,>=2.2
+Provides-Extra: dev
+Requires-Dist: pytest<10,>=8.3; extra == "dev"
+Requires-Dist: pytest-cov<8,>=6; extra == "dev"
+Requires-Dist: ruff<1,>=0.9; extra == "dev"
