@@ -1,4 +1,5 @@
-﻿import express from "express";
+﻿import { workflowsRouter } from "./routes/workflows";
+import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import pinoHttp from "pino-http";
@@ -66,7 +67,8 @@ app.use(
   ),
   aiRouter
 );
-
+app.use(`${prefix}/workflows`, workflowsRouter);
 app.use(notFoundHandler);
 
 app.use(errorHandler);
+
