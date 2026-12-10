@@ -1,11 +1,11 @@
-﻿FROM node:24-bookworm-slim AS dependencies
+FROM node:25-bookworm-slim AS dependencies
 
 WORKDIR /app
 
 COPY apps/web/package.json apps/web/package-lock.json ./
 RUN npm ci
 
-FROM node:24-bookworm-slim AS builder
+FROM node:25-bookworm-slim AS builder
 
 WORKDIR /app
 
@@ -19,7 +19,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN npm run build
 
-FROM node:24-bookworm-slim AS runner
+FROM node:25-bookworm-slim AS runner
 
 WORKDIR /app
 
