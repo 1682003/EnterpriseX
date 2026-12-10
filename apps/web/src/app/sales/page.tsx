@@ -1,5 +1,5 @@
-﻿import { ModulePage } from "@/components/dashboard/module-page";
+﻿import ConnectedErpModule from "@/components/erp/connected-erp-module";
 
-export default function Page() {
-  return <ModulePage module="sales" />;
+export default function SalesPage() {
+  return <ConnectedErpModule module="sales" />;
 }

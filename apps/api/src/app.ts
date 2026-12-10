@@ -1,5 +1,8 @@
-import { workflowsRouter } from "./routes/workflows";
+﻿import { workflowsRouter } from "./routes/workflows";
 import { integrationsRouter } from "./routes/integrations";
+import { financeRouter } from "./routes/finance";
+import { inventoryRouter } from "./routes/inventory";
+import { salesRouter } from "./routes/sales";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -73,6 +76,10 @@ app.use(
 );
 app.use(`${prefix}/workflows`, workflowsRouter);
 app.use(`${prefix}/integrations`, integrationsRouter);
+app.use(`${prefix}/finance`, financeRouter);
+app.use(`${prefix}/inventory`, inventoryRouter);
+app.use(`${prefix}/sales`, salesRouter);
 app.use(notFoundHandler);
 
 app.use(errorHandler);
+

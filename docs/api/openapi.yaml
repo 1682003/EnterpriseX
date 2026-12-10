@@ -1,0 +1,229 @@
+﻿openapi: 3.1.0
+info:
+  title: EnterpriseX ERP API
+  version: 1.0.0
+  description: |
+    REST API for EnterpriseX ERP.
+    Authentication uses JWT bearer tokens.
+    Business records are scoped to the authenticated organization.
+servers:
+  - url: http://localhost:4401/api/v1
+    description: Local development API
+security:
+  - BearerAuth: []
+tags:
+  - name: Health
+  - name: Authentication
+  - name: Procurement
+  - name: Finance
+  - name: Inventory
+  - name: Sales
+  - name: Workflows
+  - name: Integrations
+paths:
+  /health/live:
+    get:
+      tags: [Health]
+      security: []
+      summary: Liveness check
+      responses:
+        "200":
+          description: API process is alive
+  /health/ready:
+    get:
+      tags: [Health]
+      security: []
+      summary: Readiness and database connectivity
+      responses:
+        "200":
+          description: API and database ready
+        "503":
+          description: Dependency unavailable
+  /auth/login:
+    post:
+      tags: [Authentication]
+      security: []
+      summary: Authenticate a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organizationSlug, email, password]
+              properties:
+                organizationSlug:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Authentication successful
+        "400":
+          description: Invalid request
+        "401":
+          description: Invalid credentials
+  /auth/me:
+    get:
+      tags: [Authentication]
+      summary: Current authenticated user
+      responses:
+        "200":
+          description: User profile
+        "401":
+          description: Authentication required
+  /finance/accounts:
+    get:
+      tags: [Finance]
+      summary: List organization accounts
+      responses:
+        "200":
+          description: Account list
+    post:
+      tags: [Finance]
+      summary: Create account
+      responses:
+        "201":
+          description: Account created
+  /finance/journals:
+    get:
+      tags: [Finance]
+      summary: List journal entries
+      responses:
+        "200":
+          description: Journal list
+    post:
+      tags: [Finance]
+      summary: Create draft journal entry
+      responses:
+        "201":
+          description: Journal created
+  /finance/summary:
+    get:
+      tags: [Finance]
+      summary: Finance summary
+      responses:
+        "200":
+          description: Finance metrics
+  /inventory/products:
+    get:
+      tags: [Inventory]
+      summary: List products
+      responses:
+        "200":
+          description: Product list
+  /inventory/warehouses:
+    get:
+      tags: [Inventory]
+      summary: List warehouses
+      responses:
+        "200":
+          description: Warehouse list
+  /inventory/movements:
+    get:
+      tags: [Inventory]
+      summary: List stock movements
+      responses:
+        "200":
+          description: Stock movement list
+  /inventory/stock:
+    get:
+      tags: [Inventory]
+      summary: Current stock balances
+      responses:
+        "200":
+          description: Stock balances
+  /inventory/summary:
+    get:
+      tags: [Inventory]
+      summary: Inventory summary
+      responses:
+        "200":
+          description: Inventory metrics
+  /sales/customers:
+    get:
+      tags: [Sales]
+      summary: List customers
+      responses:
+        "200":
+          description: Customer list
+  /sales/orders:
+    get:
+      tags: [Sales]
+      summary: List sales orders
+      responses:
+        "200":
+          description: Sales order list
+    post:
+      tags: [Sales]
+      summary: Create sales order
+      responses:
+        "201":
+          description: Sales order created
+  /sales/summary:
+    get:
+      tags: [Sales]
+      summary: Sales summary
+      responses:
+        "200":
+          description: Sales metrics
+  /workflows:
+    get:
+      tags: [Workflows]
+      summary: List purchase orders
+      responses:
+        "200":
+          description: Purchase order list
+    post:
+      tags: [Workflows]
+      summary: Create purchase order
+      responses:
+        "201":
+          description: Purchase order created
+  /workflows/approvals/pending:
+    get:
+      tags: [Workflows]
+      summary: List pending approvals
+      responses:
+        "200":
+          description: Pending approval list
+  /workflows/{id}/decision:
+    post:
+      tags: [Workflows]
+      summary: Approve or reject a purchase order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action:
+                  type: string
+                  enum: [APPROVE, REJECT]
+                note:
+                  type: string
+      responses:
+        "200":
+          description: Decision recorded
+        "400":
+          description: Invalid workflow transition
+        "401":
+          description: Authentication required
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -29,3 +29,22 @@ services/finance/data/output/*
 **/.venv/
 
 /backups/
+
+# Local caches and generated reports
+.ruff_cache/
+**/.pytest_cache/
+**/.venv/
+**/htmlcov/
+**/coverage/
+**/playwright-report/
+**/test-results/
+**/node_modules/
+**/.next/
+
+# Local inspection and temporary backup files
+assessment07-inspection.txt
+enterprise-final-inspection.txt
+assessment08-backup/
+apps/api/prisma/schema.prisma.assessment08-backup
+docker-compose.before-assessment09-storage.yml
+
