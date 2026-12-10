@@ -1,4 +1,5 @@
-services:
+﻿services:
+
   postgres:
     image: postgres:17-alpine
     container_name: enterprisex-postgres
@@ -16,6 +17,97 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    networks:
+      - enterprisex-network
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: enterprisex-api
+    restart: unless-stopped
+    env_file:
+      - ./apps/api/.env
+    environment:
+      NODE_ENV: production
+      PORT: 4001
+      CORS_ORIGIN: http://localhost:3300
+      DATABASE_URL: postgresql://enterprisex:local_dev_password_change_me@postgres:5432/enterprisex?schema=public
+    ports:
+      - "4401:4001"
+    volumes:
+      - enterprisex_integration_documents:/app/apps/api/var/integration-documents
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4001/api/v1/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      start_period: 45s
+      retries: 5
+    networks:
+      - enterprisex-network
+
+  reporting:
+    build:
+      context: .
+      dockerfile: services/reporting/Dockerfile
+    container_name: enterprisex-reporting
+    restart: unless-stopped
+    env_file:
+      - ./apps/api/.env
+    environment:
+      DATABASE_URL: postgresql://enterprisex:local_dev_password_change_me@postgres:5432/enterprisex?schema=public
+    ports:
+      - "8011:8011"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - enterprisex-network
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4401/api/v1
+    container_name: enterprisex-web
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "3300:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 20s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    networks:
+      - enterprisex-network
 
 volumes:
   enterprisex_postgres_data:
+    name: enterprisex_postgres_data
+  enterprisex_integration_documents:
+    name: enterprisex_integration_documents
+
+networks:
+  enterprisex-network:
+    name: enterprisex-network
+    driver: bridge
+

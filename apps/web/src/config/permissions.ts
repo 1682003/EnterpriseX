@@ -18,67 +18,23 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 };
 
 export const NAVIGATION: NavigationItem[] = [
-  {
-    label: "Overview",
-    href: "/",
-    icon: "LayoutDashboard",
-    roles: ["ADMIN", "FINANCE_OFFICER", "PROCUREMENT_OFFICER", "WAREHOUSE_OPERATOR", "SALES_USER", "DEPARTMENT_MANAGER"],
-  },
-  {
-    label: "Finance",
-    href: "/finance",
-    icon: "Wallet",
-    roles: ["ADMIN", "FINANCE_OFFICER", "DEPARTMENT_MANAGER"],
-  },
-  {
-    label: "Procurement",
-    href: "/procurement",
-    icon: "ShoppingCart",
-    roles: ["ADMIN", "PROCUREMENT_OFFICER", "DEPARTMENT_MANAGER"],
-  },
-  {
-    label: "Inventory",
-    href: "/inventory",
-    icon: "Boxes",
-    roles: ["ADMIN", "WAREHOUSE_OPERATOR", "PROCUREMENT_OFFICER", "DEPARTMENT_MANAGER"],
-  },
-  {
-    label: "Sales",
-    href: "/sales",
-    icon: "ChartNoAxesCombined",
-    roles: ["ADMIN", "SALES_USER", "DEPARTMENT_MANAGER"],
-  },
-  {
-    label: "Vendors",
-    href: "/vendors",
-    icon: "Building2",
-    roles: ["ADMIN", "PROCUREMENT_OFFICER", "FINANCE_OFFICER"],
-  },
-  {
-    label: "Reports",
-    href: "/reports",
-    icon: "FileBarChart",
-    roles: ["ADMIN", "FINANCE_OFFICER", "DEPARTMENT_MANAGER"],
-  },
-  {
-    label: "Approvals",
-    href: "/approvals",
-    icon: "ClipboardCheck",
-    roles: ["ADMIN", "FINANCE_OFFICER", "PROCUREMENT_OFFICER", "DEPARTMENT_MANAGER"],
-  },
-  {
-    label: "Settings",
-    href: "/settings",
-    icon: "Settings",
-    roles: ["ADMIN"],
-  },
+  { label: "Overview", href: "/", icon: "LayoutDashboard", roles: ["ADMIN", "FINANCE_OFFICER", "PROCUREMENT_OFFICER", "WAREHOUSE_OPERATOR", "SALES_USER", "DEPARTMENT_MANAGER"] },
+  { label: "Finance", href: "/finance", icon: "Wallet", roles: ["ADMIN", "FINANCE_OFFICER", "DEPARTMENT_MANAGER"] },
+  { label: "Procurement", href: "/procurement", icon: "ShoppingCart", roles: ["ADMIN", "PROCUREMENT_OFFICER", "DEPARTMENT_MANAGER"] },
+  { label: "Inventory", href: "/inventory", icon: "Boxes", roles: ["ADMIN", "WAREHOUSE_OPERATOR", "PROCUREMENT_OFFICER", "DEPARTMENT_MANAGER"] },
+  { label: "Sales", href: "/sales", icon: "ChartNoAxesCombined", roles: ["ADMIN", "SALES_USER", "DEPARTMENT_MANAGER"] },
+  { label: "Vendors", href: "/vendors", icon: "Building2", roles: ["ADMIN", "PROCUREMENT_OFFICER", "FINANCE_OFFICER"] },
+  { label: "Reports", href: "/reports", icon: "FileBarChart", roles: ["ADMIN", "FINANCE_OFFICER", "DEPARTMENT_MANAGER"] },
+  { label: "Approvals", href: "/approvals", icon: "ClipboardCheck", roles: ["ADMIN", "FINANCE_OFFICER", "PROCUREMENT_OFFICER", "DEPARTMENT_MANAGER"] },
+  { label: "Integrations", href: "/integrations", icon: "Activity", roles: ["ADMIN", "FINANCE_OFFICER", "PROCUREMENT_OFFICER", "WAREHOUSE_OPERATOR"] },
+  { label: "Settings", href: "/settings", icon: "Settings", roles: ["ADMIN"] },
 ];
 
 export function getNavigationForRole(role: UserRole) {
-  return NAVIGATION.filter((item) => item.roles.includes(role));
+  return NAVIGATION.filter(item => item.roles.includes(role));
 }
 
 export function canAccessModule(role: UserRole, href: string) {
-  const item = NAVIGATION.find((entry) => entry.href === href);
+  const item = NAVIGATION.find(entry => entry.href === href);
   return Boolean(item?.roles.includes(role));
 }

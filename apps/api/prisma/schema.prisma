@@ -109,22 +109,27 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  users              User[]
-  vendors            Vendor[]
-  customers          Customer[]
-  accounts           Account[]
-  journalEntries     JournalEntry[]
-  warehouses         Warehouse[]
-  products           Product[]
-  purchaseOrders     PurchaseOrder[]
-  goodsReceipts      GoodsReceipt[]
-  salesOrders        SalesOrder[]
-  invoices           Invoice[]
-  payments           Payment[]
-  approvalRequests   ApprovalRequest[]
-  auditLogs          AuditLog[]
-  knowledgeDocuments KnowledgeDocument[]
-  stockMovements     StockMovement[]
+  users                 User[]
+  vendors               Vendor[]
+  customers             Customer[]
+  accounts              Account[]
+  journalEntries        JournalEntry[]
+  warehouses            Warehouse[]
+  products              Product[]
+  purchaseOrders        PurchaseOrder[]
+  goodsReceipts         GoodsReceipt[]
+  salesOrders           SalesOrder[]
+  invoices              Invoice[]
+  payments              Payment[]
+  approvalRequests      ApprovalRequest[]
+  auditLogs             AuditLog[]
+  knowledgeDocuments    KnowledgeDocument[]
+  stockMovements        StockMovement[]
+  integrationDeliveries IntegrationDelivery[]
+  storedDocuments       StoredDocument[]
+  vendorSyncLogs        VendorSyncLog[]
+  webhookEvents         WebhookEvent[]
+  accountingImports     AccountingImport[]
 }
 
 model User {
@@ -622,4 +627,93 @@ model RefreshToken {
   @@index([userId, expiresAt])
   @@index([familyId])
   @@index([revokedAt])
+}
+
+model IntegrationDelivery {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  recipient      String
+  subject        String
+  template       String
+  payload        Json?
+  provider       String    @default("mock")
+  status         String    @default("PENDING")
+  attempts       Int       @default(0)
+  lastError      String?
+  sentAt         DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status])
+  @@index([organizationId, createdAt])
+}
+
+model StoredDocument {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  fileName       String
+  storageKey     String   @unique
+  mimeType       String
+  sizeBytes      Int
+  checksum       String
+  category       String   @default("GENERAL")
+  uploadedBy     String   @db.Uuid
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, category])
+}
+
+model VendorSyncLog {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  provider       String    @default("mock")
+  status         String
+  recordsRead    Int       @default(0)
+  recordsSynced  Int       @default(0)
+  details        Json?
+  error          String?
+  startedAt      DateTime  @default(now())
+  completedAt    DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, startedAt])
+}
+
+model WebhookEvent {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  eventId        String
+  eventType      String
+  payload        Json
+  status         String    @default("RECEIVED")
+  receivedAt     DateTime  @default(now())
+  processedAt    DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, eventId])
+  @@index([organizationId, receivedAt])
+  @@index([organizationId, status])
+}
+
+model AccountingImport {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  fileName       String
+  status         String
+  rowCount       Int
+  acceptedCount  Int
+  rejectedCount  Int
+  rejectedRows   Json?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
 }

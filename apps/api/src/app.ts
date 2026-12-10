@@ -1,4 +1,5 @@
-﻿import { workflowsRouter } from "./routes/workflows";
+import { workflowsRouter } from "./routes/workflows";
+import { integrationsRouter } from "./routes/integrations";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -68,7 +69,7 @@ app.use(
   aiRouter
 );
 app.use(`${prefix}/workflows`, workflowsRouter);
+app.use(`${prefix}/integrations`, integrationsRouter);
 app.use(notFoundHandler);
 
 app.use(errorHandler);
-

@@ -20,7 +20,8 @@ export type ERPModuleId =
   | "sales"
   | "vendors"
   | "reports"
-  | "approvals";
+  | "approvals"
+  | "integrations";
 
 export interface ERPModule {
   id: ERPModuleId;
@@ -29,3 +30,5 @@ export interface ERPModule {
   href: string;
   status: "active" | "inactive" | "maintenance";
 }
+
+
