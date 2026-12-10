@@ -1,4 +1,4 @@
-﻿FROM python:3.12-slim
+FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
@@ -9,7 +9,7 @@ WORKDIR /app/services/reporting
 COPY services/reporting/pyproject.toml ./
 COPY services/reporting/requirements.txt ./
 
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir --no-deps .
 
 COPY services/reporting/ ./
 

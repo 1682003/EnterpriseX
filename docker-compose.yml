@@ -1,4 +1,4 @@
-﻿services:
+services:
 
   postgres:
     image: postgres:17-alpine
@@ -100,7 +100,23 @@
     networks:
       - enterprisex-network
 
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: enterprisex-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - enterprisex_prometheus_data:/prometheus
+    networks:
+      - enterprisex-network
+    restart: unless-stopped
 volumes:
+  enterprisex_prometheus_data:
   enterprisex_postgres_data:
     name: enterprisex_postgres_data
   enterprisex_integration_documents:
@@ -110,4 +126,3 @@ networks:
   enterprisex-network:
     name: enterprisex-network
     driver: bridge
-

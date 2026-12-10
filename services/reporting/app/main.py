@@ -1,12 +1,14 @@
-﻿from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
 from app.config import SERVICE_NAME
 from app.database import check_database
+from app.observability import metrics_response, observe_request
 from app.routers import ai, reports
 from app.schemas import HealthResponse, ReadinessResponse
 
 app = FastAPI(
+
     title="EnterpriseX Reporting and AI Retrieval API",
     description=(
         "Organization-scoped ERP reporting and deterministic knowledge retrieval. "
@@ -22,6 +24,10 @@ app = FastAPI(
         {"name": "AI Retrieval", "description": "Knowledge retrieval demonstration"},
     ],
 )
+@app.middleware("http")
+async def collect_observability_metrics(request, call_next):
+    return await observe_request(request, call_next)
+
 
 app.include_router(reports.router)
 app.include_router(ai.router)
@@ -56,6 +62,10 @@ def readiness():
         "database": "connected",
     }
 
+
+@app.get("/metrics", include_in_schema=False)
+def prometheus_metrics():
+    return metrics_response()
 
 @app.get("/", tags=["Health"])
 def root():

@@ -14,6 +14,7 @@ import {
 } from "./middleware/error-handler";
 
 import { healthRouter } from "./routes/health";
+import { metricsMiddleware, metricsRouter } from "./middleware/metrics";
 import { aiRouter } from "./routes/ai";
 import { authRouter } from "./routes/auth";
 import {
@@ -37,6 +38,7 @@ app.use(express.json({
 }));
 
 app.use(requestIdMiddleware);
+app.use(metricsMiddleware);
 
 app.use(pinoHttp({
   level: env.NODE_ENV === "production" ? "info" : "debug",
@@ -52,6 +54,7 @@ app.use(pinoHttp({
 const prefix = env.API_PREFIX;
 
 app.use(`${prefix}/health`, healthRouter);
+app.use(`${prefix}/metrics`, metricsRouter);
 
 app.use(`${prefix}/auth`, authRouter);
 
